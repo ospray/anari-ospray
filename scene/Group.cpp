@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "Group.h"
+#include "ospray_object_array.h"
 // std
 #include <iterator>
 
@@ -128,36 +129,13 @@ void Group::ospraySceneConstruct()
 
   auto g = osprayGroup();
 
-  if (!geometricModels.empty()) {
-    auto d = ospNewSharedData1D(
-        geometricModels.data(), OSP_GEOMETRIC_MODEL, geometricModels.size());
-    ospSetParam(g, "geometry", OSP_DATA, &d);
-    ospRelease(d);
-  } else
-    ospRemoveParam(g, "geometry");
-
-  if (!volumetricModels.empty()) {
-    auto d = ospNewSharedData1D(
-        volumetricModels.data(), OSP_VOLUMETRIC_MODEL, volumetricModels.size());
-    ospSetParam(g, "volume", OSP_DATA, &d);
-    ospRelease(d);
-  } else
-    ospRemoveParam(g, "volume");
-
-  if (!lights.empty()) {
-    auto d = ospNewSharedData1D(lights.data(), OSP_LIGHT, lights.size());
-    ospSetParam(g, "light", OSP_DATA, &d);
-    ospRelease(d);
-  } else
-    ospRemoveParam(g, "light");
+  setOwnedObjectArray(g, "geometry", OSP_GEOMETRIC_MODEL, geometricModels);
+  setOwnedObjectArray(g, "volume", OSP_VOLUMETRIC_MODEL, volumetricModels);
+  setOwnedObjectArray(g, "light", OSP_LIGHT, lights);
 
   m_objectUpdates.lastSceneConstruction = helium::newTimeStamp();
   m_objectUpdates.lastSceneCommit = 0;
   ospraySceneCommit();
-
-  m_geometricModels = std::move(geometricModels);
-  m_volumetricModels = std::move(volumetricModels);
-  m_lights = std::move(lights);
 }
 
 void Group::ospraySceneCommit()

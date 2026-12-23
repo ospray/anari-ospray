@@ -39,7 +39,6 @@ struct World : public Object
 
   helium::ChangeObserverPtr<ObjectArray> m_instanceData;
   std::vector<Instance *> m_instances;
-  std::vector<OSPInstance> m_osprayInstances;
 
   helium::IntrusivePtr<Group> m_zeroGroup;
   helium::IntrusivePtr<Instance> m_zeroInstance;

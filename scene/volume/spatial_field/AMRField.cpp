@@ -3,6 +3,7 @@
 
 #include "AMRField.h"
 #include "array/Array3D.h"
+#include "ospray_object_array.h"
 
 namespace anari_ospray {
 
@@ -27,15 +28,6 @@ AMRField::AMRField(OSPRayGlobalState *d)
       m_block_level(this),
       m_block_data(this)
 {}
-
-AMRField::~AMRField()
-{
-#if 0
-  for (auto &o : m_extracted_block_data)
-    ospRelease(o);
-  ospRelease(m_ospray_block_data);
-#endif
-}
 
 void AMRField::commitParameters()
 {
@@ -88,9 +80,6 @@ void AMRField::finalize()
     blockDataObservers.emplace_back(this, a);
   }
 
-  auto ospray_block_data = ospNewSharedData(
-      extracted_block_data.data(), OSP_DATA, extracted_block_data.size());
-
   auto ov = osprayVolume();
   ospSetParam(ov, "gridOrigin", OSP_VEC3F, &m_origin);
   ospSetParam(ov, "gridSpacing", OSP_VEC3F, &m_spacing);
@@ -100,14 +89,9 @@ void AMRField::finalize()
   ospSetParam(ov, "block.bounds", OSP_DATA, &obb);
   auto obl = m_block_level->osprayData();
   ospSetParam(ov, "block.level", OSP_DATA, &obl);
-  ospSetParam(ov, "block.data", OSP_DATA, &ospray_block_data);
+  setOwnedObjectArray(ov, "block.data", OSP_DATA, extracted_block_data);
   ospCommit(ov);
 
-  for (auto &o : m_extracted_block_data)
-    ospRelease(o);
-  ospRelease(m_ospray_block_data);
-  m_extracted_block_data = std::move(extracted_block_data);
-  m_ospray_block_data = ospray_block_data;
   m_blockDataObservers = std::move(blockDataObservers);
 }
 

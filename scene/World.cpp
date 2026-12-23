@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "World.h"
+#include "ospray_object_array.h"
 
 namespace anari_ospray {
 
@@ -220,18 +221,9 @@ void World::rebuildTLS()
 
   auto w = osprayWorld();
 
-  if (!osprayInstances.empty()) {
-    auto d = ospNewSharedData1D(
-        osprayInstances.data(), OSP_INSTANCE, osprayInstances.size());
-    ospSetParam(w, "instance", OSP_DATA, &d);
-    ospRelease(d);
-  } else
-    ospRemoveParam(w, "instance");
-
+  setOwnedObjectArray(w, "instance", OSP_INSTANCE, osprayInstances);
   ospCommit(w);
   m_objectUpdates.lastTLSBuild = helium::newTimeStamp();
-
-  m_osprayInstances = std::move(osprayInstances);
 }
 
 } // namespace anari_ospray

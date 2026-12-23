@@ -35,17 +35,14 @@ struct Group : public Object
   // Geometry //
 
   helium::ChangeObserverPtr<ObjectArray> m_surfaceData;
-  std::vector<OSPGeometricModel> m_geometricModels;
 
   // Volume //
 
   helium::ChangeObserverPtr<ObjectArray> m_volumeData;
-  std::vector<OSPVolumetricModel> m_volumetricModels;
 
   // Light //
 
   helium::ChangeObserverPtr<ObjectArray> m_lightData;
-  std::vector<OSPLight> m_lights;
 
   // BVH //
 

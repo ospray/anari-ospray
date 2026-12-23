@@ -158,11 +158,12 @@ void Frame::initFB(const bool denoising)
     if (!m_osprayDenoiser)
       m_osprayDenoiser = ospNewImageOperation("denoiser");
 
-    OSPData data =
-        ospNewSharedData1D(&m_osprayDenoiser, OSP_IMAGE_OPERATION, 1);
-    ospSetObject(m_osprayFrameBuffer, "imageOperation", data);
+    // single object: OSPRay's ospSetObjectAsData also sets an owned copy
+    ospSetObjectAsData(m_osprayFrameBuffer,
+        "imageOperation",
+        OSP_IMAGE_OPERATION,
+        m_osprayDenoiser);
     ospCommit(m_osprayFrameBuffer);
-    ospRelease(data);
   }
 }
 
