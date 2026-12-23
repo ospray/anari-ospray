@@ -27,6 +27,7 @@ struct Material : public Object
   // bind sampler texture + input transform to map slot, or clear if null/invalid
   static void setSamplerMap(
       OSPMaterial om, const char *mapName, const Sampler *s);
+  static bool isMapped(const Sampler *s);
 
   float3 m_color{1.f, 1.f, 1.f};
   Attribute m_colorAttribute{Attribute::NONE};
@@ -56,6 +57,11 @@ inline Attribute Material::texcoordAttribute() const
 inline const Sampler *Material::colorSampler() const
 {
   return m_colorSampler.get();
+}
+
+inline bool Material::isMapped(const Sampler *s)
+{
+  return s && s->isValid();
 }
 
 } // namespace anari_ospray

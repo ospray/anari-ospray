@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PBM.h"
+// ospray
+#include "ospray/version.h"
 
 namespace anari_ospray {
 
@@ -116,9 +118,25 @@ void PBM::finalize()
   setScalar("metallic", "map_metallic", m_metallic, m_metallicSampler.get());
   setScalar(
       "roughness", "map_roughness", m_roughness, m_roughnessSampler.get());
+  // ANARI's specular weights dielectric reflection only, OSPRay's by default
+  // also metal; OSPRay v3.3 added 'specularMetallic' to disable the latter
+#if OSPRAY_VERSION_MAJOR * 100 + OSPRAY_VERSION_MINOR >= 303
   setScalar("specular", "map_specular", m_specular, m_specularSampler.get());
   bool specularMetallic = false;
   ospSetParam(om, "specularMetallic", OSP_BOOL, &specularMetallic);
+#else
+  // shortcut: one weight for both lobes, thus a metallic map or partial
+  // metallic approximates; exact for metallic 0 or 1. Drop with OSPRay >= v3.3
+  // No specular map for metal or metallic map: OSPRay would apply it to the
+  // metal lobe too, darkening metal where map < 1 (the black metal of #36)
+  if (isMapped(m_metallicSampler.get()) || m_metallic >= 1.f)
+    setScalar("specular", "map_specular", 1.f, nullptr);
+  else
+    setScalar("specular",
+        "map_specular",
+        m_metallic + (1.f - m_metallic) * m_specular,
+        m_specularSampler.get());
+#endif
   setScalar("coat", "map_coat", m_clearcoat, m_clearcoatSampler.get());
   setScalar("coatRoughness",
       "map_coatRoughness",
