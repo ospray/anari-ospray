@@ -52,7 +52,7 @@ Camera *Camera::createInstance(std::string_view type, OSPRayGlobalState *s)
 void Camera::commitParameters()
 {
   m_pos = getParam<float3>("position", float3(0.f));
-  m_dir = normalize(getParam<float3>("direction", float3(0.f, 0.f, 1.f)));
+  m_dir = normalize(getParam<float3>("direction", float3(0.f, 0.f, -1.f)));
   m_up = normalize(getParam<float3>("up", float3(0.f, 1.f, 0.f)));
   if (!getParam("imageRegion", ANARI_FLOAT32_BOX2, m_imgRegion)) {
     m_imgRegion[0] = 0.f;
