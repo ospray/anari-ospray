@@ -11,7 +11,6 @@ PBM::PBM(OSPRayGlobalState *s)
     : Material(s, "principled"),
       m_normalSampler(this),
       m_clearcoatNormalSampler(this),
-      m_opacitySampler(this),
       m_metallicSampler(this),
       m_roughnessSampler(this),
       m_specularSampler(this),
@@ -34,13 +33,7 @@ void PBM::commitParameters()
   m_normalSampler = getParamObject<Sampler>("normal");
   m_clearcoatNormalSampler = getParamObject<Sampler>("clearcoatNormal");
 
-  m_opacity = getParam<float>("opacity", 1.f);
-  m_opacitySampler = getParamObject<Sampler>("opacity");
-  const auto alphaMode = getParamString("alphaMode", "opaque");
-  if (alphaMode == "opaque") { // "opaque" overrides any opacity
-    m_opacity = 1.f;
-    m_opacitySampler = nullptr;
-  }
+  commitOpacityParameters();
 
   m_metallic = getParam<float>("metallic", 1.f);
   m_metallicSampler = getParamObject<Sampler>("metallic");
@@ -169,8 +162,13 @@ void PBM::finalize()
       m_sheenRoughness,
       m_sheenRoughnessSampler.get());
 
-  setColor(
-      "emissiveColor", "map_emissiveColor", m_emissive, m_emissiveSampler.get());
+  // OSPRay adds emission regardless of opacity
+  // shortcut: an opacity map does not scale emission
+  const float3 emissive =
+      (isMapped(m_emissiveSampler.get()) ? float3(1.f) : m_emissive)
+      * constantOpacity();
+  ospSetParam(om, "emissiveColor", OSP_VEC3F, &emissive);
+  setSamplerMap(om, "map_emissiveColor", m_emissiveSampler.get());
   setSamplerMap(om, "map_normal", m_normalSampler.get());
   setSamplerMap(om, "map_coatNormal", m_clearcoatNormalSampler.get());
   ospCommit(om);

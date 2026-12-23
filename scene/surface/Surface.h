@@ -20,6 +20,8 @@ struct Surface : public Object
 
   const Geometry *geometry() const;
   const Material *material() const;
+  // material is fully transparent: skip surface (no hit, depth, IDs)
+  bool isFullyTransparent() const;
 
   OSPGeometricModel osprayModel() const;
 

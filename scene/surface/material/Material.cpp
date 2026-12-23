@@ -11,7 +11,7 @@
 namespace anari_ospray {
 
 Material::Material(OSPRayGlobalState *s, const char *osptype)
-    : Object(ANARI_MATERIAL, s), m_colorSampler(this)
+    : Object(ANARI_MATERIAL, s), m_colorSampler(this), m_opacitySampler(this)
 {
   m_osprayMaterial = ospNewMaterial(osptype);
 }
@@ -35,6 +35,16 @@ Material *Material::createInstance(
 OSPMaterial Material::osprayMaterial() const
 {
   return m_osprayMaterial;
+}
+
+void Material::commitOpacityParameters()
+{
+  m_opacity = getParam<float>("opacity", 1.f);
+  m_opacitySampler = getParamObject<Sampler>("opacity");
+  if (getParamString("alphaMode", "opaque") == "opaque") {
+    m_opacity = 1.f;
+    m_opacitySampler = nullptr;
+  }
 }
 
 void Material::setSamplerMap(

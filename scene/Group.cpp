@@ -88,9 +88,10 @@ void Group::ospraySceneConstruct()
         m_surfaceData->handlesEnd(),
         [&](Object *o) {
           auto *s = (Surface *)o;
-          if (s && s->isValid())
-            geometricModels.push_back(s->osprayModel());
-          else {
+          if (s && s->isValid()) {
+            if (!s->isFullyTransparent())
+              geometricModels.push_back(s->osprayModel());
+          } else {
             reportMessage(ANARI_SEVERITY_DEBUG,
                 "anari_ospray::Group rejecting invalid surface(%p) in building BLS",
                 s);

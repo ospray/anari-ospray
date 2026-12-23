@@ -23,7 +23,14 @@ struct Material : public Object
 
   OSPMaterial osprayMaterial() const;
 
+  // opacity factor: constant opacity, or 1 if mapped (OSPRay: factor * map)
+  float constantOpacity() const;
+  // constant opacity 0: surface contributes nothing (no hit, depth, IDs)
+  bool isFullyTransparent() const;
+
  protected:
+  // read 'opacity' and 'alphaMode' ("opaque" overrides any opacity)
+  void commitOpacityParameters();
   // bind sampler texture + input transform to map slot, or clear if null/invalid
   static void setSamplerMap(
       OSPMaterial om, const char *mapName, const Sampler *s);
@@ -33,6 +40,8 @@ struct Material : public Object
   Attribute m_colorAttribute{Attribute::NONE};
   Attribute m_texcoordAttribute{Attribute::NONE};
   helium::ChangeObserverPtr<Sampler> m_colorSampler;
+  float m_opacity{1.f};
+  helium::ChangeObserverPtr<Sampler> m_opacitySampler;
 
   OSPMaterial m_osprayMaterial{nullptr};
 };
@@ -62,6 +71,16 @@ inline const Sampler *Material::colorSampler() const
 inline bool Material::isMapped(const Sampler *s)
 {
   return s && s->isValid();
+}
+
+inline float Material::constantOpacity() const
+{
+  return isMapped(m_opacitySampler.get()) ? 1.f : m_opacity;
+}
+
+inline bool Material::isFullyTransparent() const
+{
+  return constantOpacity() <= 0.f;
 }
 
 } // namespace anari_ospray

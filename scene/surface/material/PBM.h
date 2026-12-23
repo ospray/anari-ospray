@@ -16,7 +16,6 @@ struct PBM : public Material
  private:
   helium::ChangeObserverPtr<Sampler> m_normalSampler;
   helium::ChangeObserverPtr<Sampler> m_clearcoatNormalSampler;
-  helium::ChangeObserverPtr<Sampler> m_opacitySampler;
   helium::ChangeObserverPtr<Sampler> m_metallicSampler;
   helium::ChangeObserverPtr<Sampler> m_roughnessSampler;
   helium::ChangeObserverPtr<Sampler> m_specularSampler;
@@ -29,7 +28,6 @@ struct PBM : public Material
   helium::ChangeObserverPtr<Sampler> m_sheenRoughnessSampler;
   helium::ChangeObserverPtr<Sampler> m_emissiveSampler;
 
-  float m_opacity{1.f};
   float m_metallic{1.f};
   float m_roughness{1.f};
   float m_specular{0.f};

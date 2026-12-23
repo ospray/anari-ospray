@@ -12,10 +12,6 @@ struct Matte : public Material
   Matte(OSPRayGlobalState *s);
   void commitParameters() override;
   void finalize() override;
-
- private:
-  helium::ChangeObserverPtr<Sampler> m_opacitySampler;
-  float m_opacity{1.f};
 };
 
 } // namespace anari_ospray

@@ -80,6 +80,11 @@ const Material *Surface::material() const
   return m_material.get();
 }
 
+bool Surface::isFullyTransparent() const
+{
+  return m_material && m_material->isFullyTransparent();
+}
+
 OSPGeometricModel Surface::osprayModel() const
 {
   return m_osprayModel;
