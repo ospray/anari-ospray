@@ -24,6 +24,7 @@ World::World(OSPRayGlobalState *s)
   m_zeroGroup = new Group(s);
   m_zeroInstance = new Instance(s);
   m_zeroInstance->setParamDirect("group", m_zeroGroup.ptr);
+  m_zeroInstance->snapshotParameters(); // deferred re-commits read snapshot
 
   // never any public ref to these objects
   m_zeroGroup->refDec(helium::RefType::PUBLIC);
@@ -95,6 +96,7 @@ void World::finalize()
   } else
     m_zeroGroup->removeParam("light");
 
+  m_zeroGroup->snapshotParameters();
   m_zeroGroup->commitParameters();
   m_zeroInstance->commitParameters();
   m_zeroGroup->finalize();
