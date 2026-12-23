@@ -20,7 +20,7 @@ jobs:
   build-arch:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: ospray/docker-images:arch
+      image: archlinux:latest
       cmd: |
         .github/workflows/build.sh -G Ninja
       artifact-out: build-arch
@@ -29,7 +29,7 @@ jobs:
   build-arch-clang:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: ospray/docker-images:arch
+      image: archlinux:latest
       cmd: |
         CC=clang CXX=clang++ .github/workflows/build.sh -G Ninja
       artifact-out: build-arch-clang
@@ -38,9 +38,10 @@ jobs:
   build-rocky8:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: rockylinux:8.7
+      image: rockylinux:8
       cmd: |
-        .github/workflows/build.sh
+        dnf install gcc-toolset-11 -y # GCC 8 lacks std::filesystem w/o -lstdc++fs, needed by ANARI SDK
+        scl enable gcc-toolset-11 .github/workflows/build.sh
       artifact-out: build-rocky8
       artifact-path: build/install
 
@@ -83,7 +84,8 @@ jobs:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/windows.yml@main
     secrets: inherit
     with:
-      dpcpp-version: intel-llvm/nightly-2023-10-26-rk
+      dpcpp-version: intel-llvm/v7.1.0
+      msvc-version: 2022
       cmd: |
         $env:SYCL_BUNDLE_ROOT = $env:DPCPP_ROOT
         .github\workflows\build.ps1 -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_C_COMPILER=clang-cl
@@ -93,6 +95,7 @@ jobs:
   build-windows-msvc16:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/windows.yml@main
     with:
+      msvc-version: 2019
       cmd: |
         .github\workflows\build.ps1 -G "Visual Studio 16 2019"
       artifact-out: build-windows-msvc16
@@ -101,6 +104,7 @@ jobs:
   build-windows-msvc17:
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/windows.yml@main
     with:
+      msvc-version: 2022
       cmd: |
         .github\workflows\build.ps1 -G "Visual Studio 17 2022"
       artifact-out: build-windows-msvc17
@@ -114,7 +118,7 @@ jobs:
     needs: build-arch
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: ospray/docker-images:arch
+      image: archlinux:latest
       cmd: |
         .github/workflows/test.sh
       artifact-in: build-arch
@@ -123,7 +127,7 @@ jobs:
     needs: build-arch-clang
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: ospray/docker-images:arch
+      image: archlinux:latest
       cmd: |
         .github/workflows/test.sh
       artifact-in: build-arch-clang
@@ -132,7 +136,7 @@ jobs:
     needs: build-rocky8
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/docker.yml@main
     with:
-      image: rockylinux:8.7
+      image: rockylinux:8
       cmd: |
         .github/workflows/test.sh
       artifact-in: build-rocky8
@@ -225,6 +229,7 @@ jobs:
     needs: build-windows-msvc16
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/windows.yml@main
     with:
+      msvc-version: 2022
       cmd: |
         $env:ANARI_LIBRARY="ospray"
         ./build/install/bin/anariRenderTests
@@ -234,6 +239,7 @@ jobs:
     needs: build-windows-msvc17
     uses: intel-innersource/libraries.devops.renderkit.workflows/.github/workflows/windows.yml@main
     with:
+      msvc-version: 2022
       cmd: |
         $env:ANARI_LIBRARY="ospray"
         ./build/install/bin/anariRenderTests
